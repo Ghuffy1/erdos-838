@@ -1,0 +1,724 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+\usepackage{amsmath,amssymb,xcolor,hyperref}
+\setlength{\textwidth}{456pt}
+\setlength{\textheight}{646pt}
+\setlength{\oddsidemargin}{6.9pt}
+\setlength{\evensidemargin}{6.9pt}
+\setlength{\topmargin}{-32pt}
+\setlength{\footskip}{25pt}
+\setlength{\headsep}{23pt}
+\setlength{\parindent}{15pt}
+\setlength{\parskip}{2.5pt plus 1pt minus .5pt}
+\hypersetup{hidelinks,pdftitle={The minimum number of convex subsets of a planar point set},pdfauthor={Will Howe, Grant Huffman, Jensen Kohlmeyer, Liam Kruer},pdfsubject={The Erdos--Hammer problem on convex subsets}}
+\pagestyle{plain}
+\raggedbottom
+\emergencystretch=1.5em
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\Cov}{Cov}
+\newcommand{\E}{\mathbb E}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\AIcredit}{The authors used OpenAI's ChatGPT and Codex for mathematical exploration, development of the proof, critical review and preparation of the manuscript.}
+\begin{document}
+\begin{center}
+{\ifdefined\XeTeXversion
+  \font\ttl="[lmroman10-bold]" at 18pt
+\else
+  \font\ttl=cmbx12 at 18pt
+\fi
+\ttl\baselineskip=22pt
+The minimum number of convex subsets\\[2pt] of a planar point set\par}
+\vspace{11pt}
+Will Howe \qquad Grant Huffman \qquad Jensen Kohlmeyer \qquad Liam Kruer
+\end{center}
+\begin{quote}\small
+\noindent\textsc{Abstract.}
+Let \(f(n)\) be the minimum number of subsets in convex position determined by \(n\) points in the plane with no three collinear. We prove that \(\log_2 f(n)\sim c_*(\log_2 n)^2\) for a positive constant \(c_*\), answering a question of Erd\H{o}s and Hammer. We compare the convex count with the product of the numbers of cups and caps. A sequence of orders on the points then assigns a cost to each pair. By sampling changes of order and conditioning on a sequence of finite observations, we obtain a restriction estimate that holds at every sufficiently large target size. We also give a one-sided error bound and express \(c_*\) as the supremum of quantities defined by finite systems of polynomial inequalities.
+\end{quote}
+\section{Introduction}
+A finite set of points is in \emph{convex position} if none of its points belongs to the convex hull of the others. Write \(f(n)\) for the minimum, over sets of \(n\) points in general position in the plane, of the number of their subsets in convex position. Here general position means that no three points are collinear. Points outside the subset may lie in its convex hull. We count the empty set, singletons and pairs. Counting only polygons subtracts \(1+n+\binom n2\), which has no effect on the results below.
+
+Erd\H{o}s \cite[pp.~52--53]{E78} attributed the question to J.~Hammer and proved that the logarithm of the minimum has order \((\log n)^2\). He asked whether there is a leading constant. The question is also recorded in the survey of Morris and Soltan \cite[p.~450]{MS}. We use \(\log=\log_2\) throughout and reserve \(\ln\) for the natural logarithm.
+
+\begin{theorem}\label{main}
+There is a constant \(c_*>0\) such that
+\[
+  \lim_{n\to\infty}\frac{\log f(n)}{(\log n)^2}=c_*.
+\]
+In addition, \(\log f(n)\le c_*(\log n)^2+O((\log n)^{19/10})\).
+\end{theorem}
+
+Savova \cite{Savova} obtained an upper bound of \(1/2\) for the normalized upper limit and proved convergence to \(1/2\) in the class of mirror-decomposable point sets. Our argument imposes no recursive decomposition on a minimizing configuration.
+
+The error estimate in Theorem~\ref{main} is one-sided. Section~\ref{signs} gives a formula for \(c_*\) that only involves finite tests at explicitly prescribed sizes. The formula does not evaluate the constant numerically.
+
+\subsection{Directional counts}
+Choose a horizontal direction for which the abscissae are distinct. A \emph{cup} is a sequence of points in increasing horizontal order with strictly increasing successive slopes. A \emph{cap} has strictly decreasing successive slopes. We include all singletons and pairs in both families. Each such chain is in convex position, since the line through any two consecutive vertices supports the chain. For a configuration \(P\) in the chosen coordinates let \(C(P)\) and \(U(P)\) count the caps and cups, respectively. Define
+\[
+  g(n)=\min_{|P|=n} C(P)U(P),
+  \qquad f_+(n)=f(n)-1.
+\]
+We minimize over all configurations in general position with distinct abscissae. Every admissible point set can be put in such coordinates by rotation. Both minima are attained since the quantities being minimized are positive integers for \(n\ge1\).
+
+\subsection{Outline of the argument}
+The comparison in Section~\ref{compare} reduces the problem to convergence for \(g\). The central difficulty is to pass from a sequence of very large configurations on which the normalized logarithm is close to its lower limit to a configuration of an arbitrary prescribed size. The sizes on the original sequence need not have bounded ratios.
+
+Section~\ref{bands} associates a sequence of orders to a large subset of a configuration. Each pair changes its relative order exactly once. We call one transition between consecutive orders a \emph{band}. A cap or cup has only a limited total cost in each band. Moreover, the cost of an edge bounds the number of choices for its earlier endpoint when its later endpoint is fixed.
+
+Sections~\ref{poset} and~\ref{dense} give a way to observe the location of a random point while retaining control of the pairs that a band separates. Section~\ref{restrict} selects bands independently with probability \(p=M/L\), where \(L\) and \(M\) are the source and target logarithmic scales. It constructs an actual subset of the original points. The selected bands contribute a factor \(p\) to the available cost. A second factor \(p\) comes from bounding the number of possible next vertices in a chain. The resulting factor \(p^2\) preserves the quadratic normalization. Section~\ref{rate} makes the dependence on the target scale explicit.
+
+\section{Comparison with a product of chain counts}\label{compare}
+The comparison of minima in \eqref{e2-2} was also obtained by Davis \cite[Theorem~1]{Davis}. We give a proof using two rectangular grids. The path and splicing argument originates in the length comparison of Hu, Shao and Shen \cite[Lemma~2]{HSS}. Here the logarithms of counts replace lengths, so we must control the number of choices lost on both sides of a splice.
+
+\begin{proposition}\label{splice}
+
+Let \(P\) be an admissible configuration and \(F(P)\) its number of nonempty subsets in convex position. Put \(N=|P|\), \(L=\log N\). If \(\log F(P)\le M L^2\) for fixed \(M\) and \(N\) is sufficiently large, there is a subset \(Q\) in the same coordinates satisfying
+\[
+           \log |Q|\ge L-O_M(\sqrt{L\log L}),\qquad
+           \log(U(Q)C(Q))\le\log F(P)+L^{3/2}\sqrt{\log L}.   \tag{2.1}\label{e2-1}
+\]
+In particular for the respective minima \(f_+\) and \(g\),
+\[
+             0\le\log g(N)-\log f_+(N)=O(L^{3/2}\sqrt{\log L}).  \tag{2.2}\label{e2-2}
+\]
+
+\end{proposition}
+\noindent\emph{Proof.} We proceed by iteratively reducing the excess of the logarithmic product over the logarithm of the convex count.
+
+\subsection{A contraction on induced subsets}
+
+For a current nonempty induced subset \(X\) write \(A=\log C(X), B=\log U(X)\), \(Z=A+B\). Let \(x_v(t),y_v(t)\) be the binary logs of the numbers of ending caps and cups in \(X\) at \(v\) with last slope respectively at least and at most \(t\), counting singletons. For any \(s\ge1\), at each \(v\) complete the two monotone families
+\[
+  \big(\lfloor x_v(t)/s\rfloor,\ \lfloor B\rfloor-\lfloor y_v(t)\rfloor\big),
+  \qquad
+  \big(\lfloor x_v(t)\rfloor,\ \lfloor B/s\rfloor-\lfloor y_v(t)/s\rfloor\big)
+\]
+to respective monotone unit paths from the origin to the corners \((\lfloor A/s\rfloor,\lfloor B\rfloor)\) and \((\lfloor A\rfloor,\lfloor B/s\rfloor)\), as \(t\) decreases. Each path is determined by the positions of the steps in its coarse coordinate. Thus a largest joint class \(T\) has size at least \(|X|(2+Z)^{-Z/s}\). For any \(e<f\) in \(T\) and their slope \(\theta\),
+\[
+           1\le x_f(\theta)-x_e(\theta)<s,\qquad
+           1\le y_f(\theta)-y_e(\theta)<s.                       \tag{2.3}\label{e2-3}
+\]
+Indeed, append \(f\) to a tested chain at \(e\) and optionally omit \(e\). The two images are distinct and each map is injective. Upon omission, the new last slope is a strict weighted average of the preceding slope and the chord slope, and a singleton gives either a singleton or an edge. Both threshold counts therefore at least double at \(f\). If the first difference reached \(s\) the first common path would contain two incomparable vertices. The second path gives the other upper bound by interchanging the coordinates.
+
+Assume \(T\) has at least two labels and split it into its left and right halves, each of size at least \(|T|/3\). Fix \(p\) in the left half, \(q\) in the right. Let \(a_p,b_p\) be the logs of cap and cup counts starting at \(p\) inside the left half, and \(a'_q,b'_q\) those ending at \(q\) inside the right half. Then
+\[
+             a_p+b_p+a'_q+b'_q\le \log F(P)+Z+2s .           \tag{2.4}\label{e2-4}
+\]
+
+To prove this, choose independently a left and right cap and a left and right cup. Join the caps along the upper hull of their union. The unique bridge edge \(ef\) of this hull going from the left to the right half has slope \(\theta\). It retains the cap up to \(e\) on the left and from \(f\) on the right. Indeed the immediately preceding left edge, when present, has slope greater than \(\theta\) by strict support. The following right edge similarly has slope less than \(\theta\). All remaining left tail and right head points are below this common support. The resulting cap starts at \(p\) and ends at \(q\). Apply the reflected construction to the two cups using the lower hull. The cap and cup obtained have the same endpoints, so their union is in convex position and determines both chains, even for a single-edge union. Since the two halves are fixed, the bridge in each output chain is known.
+
+For the cap, the lost portion on the left is a continuation from \(e\) with first slope strictly below \(\theta\), or empty. Any one of the \(2^{x_e(\theta)}\) original ambient ending caps at \(e\) can precede each possible such continuation. Concatenation is injective on pairs because \(e\) is fixed. Thus there are at most \(2^{A-x_e(\theta)}\) choices for the lost left tail. On the right the lost head up to \(f\) is itself a cap ending at \(f\) with last slope strictly above \(\theta\) or is a singleton. Its count is at most \(2^{x_f(\theta)}\). By \eqref{e2-3} there are at most \(2^{A+s}\) combined choices. Repeating with the cup's own bridge gives \(2^{B+s}\). Recovering both chosen pairs from these data proves \eqref{e2-4}.
+
+Take maxima of the left and right sums separately. One of the halves has its maximum no larger than \(K=(\log F(P)+Z)/2+s\). Partition its labels by the integer floor of their log cup count, in the corresponding starting or ending role. In a largest class \(X'\), with floor \(j\), each rooted cap count is at most \(2^{K-j}\) and each cup count at most \(2^{j+1}\). Summing over the possible roots costs a factor \(|X'|\) per direction. Thus
+\[
+ \begin{split}
+  Z(X')&\le(\log F(P)+Z)/2+s+1+2L,\\
+  \log |X|-\log |X'|&\le (Z/s)\log(2+Z)+\log(3(1+B)).
+ \end{split}                                                    \tag{2.5}\label{e2-5}
+\]
+
+\subsection{Iteration and transfer to the original scale}
+
+Start at \(X=P\), so \(Z\le2M L^2\), and use \(s=(Z-\log F(P))/8\) as long as the positive difference exceeds \(T_0=L^{3/2}\sqrt{\log L}\). Writing \(d\) for the difference, \eqref{e2-5} gives a new difference at most \(5d/8+1+2L\le 3d/4\) for large \(L\). Every subsequent \(X\) still has \(Z\le2M L^2\). There are \(O_M(\log L)\) stages, and the reciprocals of the pre-step differences sum to at most \(4/T_0\) by the geometric decrease. Hence the total log-size loss is at most
+\[
+               O_M(L^2\log L/T_0+(\log L)^2)
+                  =O_M(\sqrt{L\log L}).
+\]
+These same prefix bounds on the loss justify use of a split at each stage, since the joint path class has \(2^{L-o(L)}\) labels. At termination \eqref{e2-1} holds.
+
+For \eqref{e2-2} use \(g(2j)\le(j+2)^2g(j)\). To check it, place two small copies of a configuration attaining \(g(j)\) in horizontal order with cross slopes above every internal one. A crossing cup uses a nonempty cup in the first and a singleton in the second. A crossing cap has the reversed allocation. Counting the pure chains too gives each factor \(j+2\). Consequently \(\log g(N)=O(L^2)\) by monotonicity and doubling from one label. Every convex subset is recovered from its two boundary chains, so \(f_+(N)\le g(N)\). On a configuration attaining the minimum for the convex count we may now apply \eqref{e2-1} at fixed \(M\). From \(g(|Q|)\le U(Q)C(Q)\), use at most \(\lceil L-\log |Q|\rceil\) doublings, each costing at most \(2(L+1)\) bits, to obtain \eqref{e2-2}. For \(N\ge2\) the empty set can be encoded by an unused ordered pair of distinct singleton chains. Thus \(f(N)\le g(N)\) under our counting convention as well. \hfill\(\square\)
+
+\section{Bands of reversals of bounded height}\label{bands}
+
+Let \(P\) have \(N\) points in general position with distinct abscissae. Number them in increasing horizontal order. Put \(L=\log N\), \(A=\log C\), \(B=\log U\) and \(D=A+B\le M L^2\). For \(i<j\), let \(t_{ij}\) be the negative slope of the chord joining \(i\) to \(j\). We refer to this pair as an event at time \(t_{ij}\). At a vertex \(i\) let \(x_i(t)\) be the logarithm of the number of caps ending at \(i\) with last time at most \(t\), and \(y_i(t)\) the analogous logarithm for cups with last time at least \(t\). Both include the singleton. At \(t=t_{ij}\) put
+\[
+ d_{ij}=\min\{x_j(t)-x_i(t),\,y_j(t)-y_i(t)\}.
+\]
+These quantities are computed in \(P\) and remain fixed under subsequent restriction.
+
+\begin{lemma}\label{bandlemma}
+Fix \(0<\delta<1/4\) and a sufficiently large constant \(b\). For \(L\) sufficiently large there is a subset \(S\) with
+\[
+                   \log |S|\ge
+            (1-\delta-O_M(\log(b/\delta)/b))L-O(\log L)            \tag{3.1}\label{e3-1}
+\]
+and a list of \(q=\lceil D/(bL)\rceil\) successive bands of pair events having the following properties.
+
+\begin{enumerate}
+
+\item The bands are transitions between successive total orders from the horizontal order to its reverse. Each pair belongs to exactly one band, in which it is inverted. Every sequence of labels reversing order entirely in one band has size at most \(H=\lceil 2^{2b/\delta+10}\rceil\), independent of \(N\).
+\item For each band \(r\) there are nonnegative budgets \(a_r,c_r\), with
+\[
+                       \sum_r (a_r+c_r)
+                                \le D+O(q\delta L).             \tag{3.2}\label{e3-2}
+\]
+Every cap all of whose edges belong to the band has total actual ending-cap log gaps at most \(a_r\), and the corresponding cup statement holds with \(c_r\). The bands use possibly label-dependent cut directions. There need not be a single physical interval containing all slopes of a band.
+\item Every pair of \(S\) has both gaps at least \(\delta L\). Moreover for each later \(j\) in \(S\), and any \(h\ge\delta L\), the number of earlier labels in \(S\) with minimum log gap below \(h\) is at most
+\[
+                                  O_M(L^4)2^{h-\delta L}.       \tag{3.3}\label{e3-3}
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+
+For each \(j\) we have \(\sum_{i<j}2^{-d_{ij}}\le D\ln2\).
+
+Indeed, for an incoming event \(ij\), the number of caps ending at \(j\) jumps by \(2^{x_i(t)}\) up to the new value \(2^{x_j(t)}\). This follows by appending \(j\), and no earlier chord into \(j\) has the same slope. Its relative jump using the new value as denominator is at most its natural log increase. Summing gives at most \(A\ln 2\). For cups run time in reverse, giving \(B\ln 2\). The larger relative jump equals \(2^{-d_{ij}}\) and is bounded by their sum, proving the assertion.
+
+Take each vertex independently with probability \(p=2^{-\delta L}/(100(1+D))\). Conditional on \(j\) being chosen, the expected sum over the sampled earlier vertices is at most \(2^{-\delta L}/100\). Delete every \(j\) for which that sum reaches \(2^{-\delta L}\). In expectation at least \(.99Np\) vertices survive, and the claimed gap bounds hold on any resulting subset. Choose a sample with at least this many survivors. Indeed, for each surviving \(j\) the sum over surviving predecessors is less than \(2^{-\delta L}\), so each cost exceeds \(\delta L\) and there are fewer than \(2^{h-\delta L}\) predecessors of cost less than \(h\).
+
+At each \(i\) draw the monotone path through
+\[
+                        (x_i(t), B-y_i(t))
+\]
+in increasing order of \(t\). Complete it from \((0,0)\) to \((A,B)\), parameterizing by sum \(u\) of coordinates. Complete the gaps at a single incoming edge in the order which visits the inclusive point for both counts. This is possible as \(x\) jumps first and the decrease of \(y\) follows. Add the initial and final segments at formal infinite times. Write \(X_i(u)\) for the horizontal coordinate. Use \(u_r=\min(rbL,D)\). Assign each \(i\) a generic cut time \(s_{ir}\) at that position on its own path. A cut at an artificial initial or final segment lies outside all event times on that side. At an interior path position inside a single incoming jump, use a cut just to either side of the event in the incident order, avoiding all incident times. At a flat in time with fixed path position choose the cut anywhere inside the corresponding open gap. Choose the cuts in nondecreasing order, with the first before all and the last after all incident events.
+
+Each coordinate changes by at most one at any single event. Indeed, omitting the previous label replaces the last edge by the chord to its predecessor, with time strictly between the successive times. The increment is at most the pre-event count, including the possible singleton. The same argument holds in reverse time. Consequently a tested event earlier than \(s_{ir}\) has \(x\) at most \(X_i(u_r)+1\) and \(y\) at least \(B-u_r+X_i(u_r)-1\). An event later than that cut has the reverse inequalities up to one. This also holds on the initial and final artificial segments because only the feasible side is tested.
+
+At each interior cut, partition the surviving labels by \(\lfloor 2X_i(u_r)/(\delta L)\rfloor\) and retain a largest class. The preceding positions are in a common bin of width \(\delta L/2\), and each path advances horizontally by at most \(bL\). Thus there are at most \(2b/\delta+3\) choices. This proves \eqref{e3-1} after at most \(q\) such restrictions. If a pair event precedes the cut at its later endpoint and follows the cut at its earlier endpoint, its \(x\)-gap is at most \(\delta L/2+2\). In the opposite case its \(y\)-gap satisfies the same bound. Both contradict the lower bound \(\delta L\) for large \(L\). Consequently each pair is on the same side of the two cuts assigned to its endpoints.
+
+Give a pair its new order at a cut by reversing its original order if its event is earlier than both cuts. Agreement at endpoints has just been proved. This is a total order. For three labels in original order a cycle could occur only if the outer chord were earlier than both its cuts while each adjacent chord were later, or conversely. But the outer time lies strictly between the two adjacent times, and comparisons at the two outer endpoints exclude that pattern. Thus each intermediate order is transitive. Each pair switches in exactly one band because cuts are nondecreasing. The inversion relation of a band is transitive in original order, since all those pairs keep original order before the band and reverse it afterwards.
+
+For each band use the budgets
+\[
+ \begin{aligned}
+ a_r&=\max_{i\in S} X_i(u_r)-\min_{i\in S} X_i(u_{r-1})+2,\\
+ c_r&=\max_{i\in S} \left(u_r-X_i(u_r)\right)
+        -\min_{i\in S}\left(u_{r-1}-X_i(u_{r-1})\right)+2 .
+ \end{aligned}
+\]
+They are nonnegative and \(a_r+c_r\le u_r-u_{r-1}+\delta L+4\), using the two endpoint widths. At each actual band event its two \(x\) coordinates lie within the interval used for \(a_r\) expanded by one at each end. The two \(B-y\) coordinates obey the analogous bound for \(c_r\). Along a cap the incoming time is smaller than the outgoing time, so the value of \(x\) cannot decrease between consecutive edges. Hence the sum of the gaps is bounded by the total available width. Along a cup time decreases and \(y\) cannot decrease, giving the analogous bound. This proves \eqref{e3-2}.
+
+Finally, on a set of labels all of whose pairs reverse in one band, the maximal cap and cup edge lengths are at most \(a_r/(\delta L)\) and \(c_r/(\delta L)\). The ordinary cup-cap binary path bound gives size at most \(2^{\lfloor a_r/(\delta L)\rfloor+\lfloor c_r/(\delta L)\rfloor}\). For a direct check, use the two longest ending edge ranks in place of \(x,y\) at the incident times, completing to an integer-grid path of those side lengths. Reflect the cup coordinate as above. At a chord, appending the later endpoint increases both unreflected ranks by at least one. The paths at the two endpoints contain incomparable vertices and so are distinct. The bound on \(H\) follows from \(a_r+c_r\le bL+\delta L+4\).
+\end{proof}
+
+\section{A probability law on chains of a finite order}\label{poset}
+
+The following finite form of entropy splitting is a special case of the theory of antiblocking corners \cite{CKLMS}. We include a proof to specify the probability law that we use.
+
+\begin{lemma}\label{posetlaw}
+Let \(P\) be a finite nonempty strict partially ordered set with positive probability law \(\pi\). Choose weights \(a_i>0\) maximizing \(\sum_i\pi_i\log a_i\) subject to
+\[
+                             \sum_{i\in C} a_i\le1
+                             \quad\text{for every chain }C .
+\]
+For each \(i\) there is an interval of length \(a_i\) in \([0,1]\), with the intervals ordered and disjoint up to endpoints along every chain. There is a random chain \(\Gamma\) with \(\Pr(i\in\Gamma)=\pi_i/a_i\) and \(\sum_{i\in\Gamma}a_i=1\) almost surely.
+\end{lemma}
+
+\begin{proof}
+Choose a probability distribution \(q\) on the finite family of chains so as to maximize
+\[
+                  \prod_i b_i^{\pi_i},
+      \qquad b_i=\sum_{C\ni i}q(C).
+\]
+The maximum exists by compactness. Giving positive mass to every singleton shows that the maximum is positive, so every \(b_i>0\). Put \(a_i=\pi_i/b_i\). For any chain \(C\), move from \(q\) towards the point mass at \(C\). The right derivative at zero of the natural logarithm of the product is nonpositive, giving
+\[
+     0\ge \sum_i\pi_i\frac{\mathbf 1_{\{i\in C\}}-b_i}{b_i}
+                   =\sum_{i\in C}a_i-1 .
+\]
+Thus \(a\) is feasible. The mean chain weight under \(q\) is \(\sum_i a_i b_i=1\), so every chain of positive probability is tight.
+
+For any other positive feasible vector \(u\), averaging its chain constraints gives \(\sum_i b_i u_i\le1\). Hence
+\[
+     \sum_i\pi_i\ln(u_i/a_i)
+      \le \sum_i\pi_i(u_i/a_i-1)=\sum_i b_i u_i-1\le0 .
+\]
+This proves optimality, with equality only for \(u=a\). Finally, start the interval for \(i\) at the maximum weight of a chain strictly preceding \(i\), allowing the empty chain. Appending \(i\) shows that its right endpoint is at most one and is at most the left endpoint of every interval indexed by a successor of \(i\).
+\end{proof}
+
+Draw a tight chain, assigning probability \(a_i\) to each of its members and zero to the others. This gives a random transition law of mean \(\pi\). For an order without comparable pairs all \(a_i=1\), the random chain is a singleton, and its transition law is a random point mass of mean \(\pi\).
+
+\section{Observing a band with many reversals}\label{dense}
+
+We write \(\HH\) for Shannon entropy in bits, \(h_2\) for binary entropy and \(I\) for mutual information. Fix an integer \(H\ge2\). Take \(L\) tending to infinity, and set
+\[
+       K=\log(L+2),\qquad B=\log(K+2),\qquad
+       \eta=K^{-4},\qquad \xi=B^{-6}.
+\]
+Consider a band \(r\). On the support of a probability law \(\mu\) on finitely many distinct labels there are two total orders \(u,v\). All chains of reversals between them have length at most \(H\). The probability of reversal for two independent labels is at least \(\eta\). Use the rank coordinates in \([0,1]\) given by the midpoints of the \(\mu\)-mass intervals in each order.
+
+Use dyadic grid sizes \(m\) starting at \(m_0=2^{\lceil 8B\rceil}\), successively multiplying by
+\[
+                       R^{H+1},\qquad R=2^{\lceil40 B\rceil},
+\]
+for \(\lceil B^9\rceil\) steps. Let \(m_*\) be the largest resulting size. Thus \(\log m_*=O_H(B^{10})\) and \(m_*=L^{o(1)}\). Assume every atom of \(\mu\) is at most \(m_*^{-2}\).
+
+\subsection{Two posets}
+
+At size \(m\) divide both axes into \(m\) equal intervals with one consistent boundary convention. Let \(\mathcal C_m\) be the occupied cells. The strict poset on these cells takes strict increase in \(u\)-bin index and strict decrease in \(v\)-bin index. All cross pairs represented by this order are genuine reversals.
+
+The second poset is on the labels themselves. Retain precisely the genuine reversals between different \(m\)-cells, ordered by \(u\). This is transitive because a reversal chain visits each \(m\)-cell in a single consecutive run. Call it the label poset. Both heights are at most \(H\).
+
+For a poset \(P\) with positive probability vector \(\pi\), let
+\[
+          h(P,\pi)=\min\sum_i\pi_i\log(1/a_i),
+       \qquad a_i>0,\quad\sum_{i\in C}a_i\le1
+                         \text{ on every chain }C.
+\]
+Use \(h_m\) for the strict cell poset with its cell masses, and \(h_m^+\) for the label poset with \(\mu\). These are between 0 and \(\log H\) by taking constant weights \(1/H\). As proved in Section~\ref{poset}, for optimal weights there is a probability distribution on tight chains with inclusion probabilities \(\pi_i/a_i\). Given this chain, choosing its member with probabilities \(a_i\) reproduces the original law. There are also intervals \(I_i\) of lengths \(a_i\) in \([0,1]\) ordered with disjoint interiors on every chain, by placing each after a maximum preceding weight.
+
+One has \(h_m\le h_m^+\). Indeed restrict optimal label weights to one independently sampled representative of each cell. They are feasible cell weights since distinct cells of a strict chain give a label chain for every representative choice. Average the objectives. Also
+\[
+                         h_m\ge \eta/2                            \tag{5.1}\label{e5-1}
+\]
+for large \(L\). Two independent labels tie in either grid index with probability at most \(2(1/m+m_*^{-2})\), by the midpoint convention. Thus their cells are comparable with probability at least \(\eta/2\). For comparable cells the two log inverse weights sum to at least two by the chain constraint. Averaging proves \eqref{e5-1}.
+
+\subsection{Displacing a random tight chain}
+
+For consecutive grid sizes \(m,M=mR^{H+1}\), we prove
+\[
+                       h_m^+\le h_M+O_H(B/R).                     \tag{5.2}\label{e5-2}
+\]
+Partition the labels into at most \(H\) tracks on each of which both ranks increase. For example use the longest ending reversal-chain length. Draw a random tight chain \(\Gamma\) from the label poset at \(m\), as above. Write its members in increasing \(u\) rank with corresponding positive selection probabilities \(p_i=a_i^+\) in their slots \(i=1,\ldots,l\), where \(l\le H\). Their positions are increasing in \(u\) and decreasing in \(v\), possibly sharing a grid bin in one of the coordinates on successive slots but never in both.
+
+Assign these slots distinct indices \(k_i\in\{1,\ldots,l\}\). For successive slots sharing a \(u\)-bin give the later slot the larger index. For those sharing a \(v\)-bin give the earlier slot the larger index. These directed comparisons on a path have no cycle. Fix a deterministic choice. Record as type the length, the list of assigned indices and the track of each slot. There are \(O_H(1)\) types, regardless of \(m\).
+
+For each type and slot \(i\) separately, form the subprobability measure \(\nu\) on its labels obtained by drawing the chain and choosing that slot with its probability \(p_i\), retaining only the specified type and slot. All such measures sum to \(\mu\). Each is supported on one track. Parameterize its atoms in order by consecutive intervals of their \(\nu\)-masses, without normalizing. Given the label at that slot, sample a uniform parameter in its atom interval. The displacement is an increase of that parameter by
+\[
+                  d_{k_i},\qquad d_k=R^k/M,\quad 1\le k\le H .
+\]
+Use the label covering the increased parameter, or discard the position if it exceeds the total interval. Sample all these displacements given \(\Gamma\), before choosing any slot. They may be drawn independently across slots. All mass estimates below are for the slot chosen with probabilities \(p_i\), and therefore apply to these exact subprobability measures.
+
+In either rank coordinate, a successful shift increases the rank by at least \(d_k-m_*^{-2}\). Indeed along the track the \(\mu\)-mass from the old through the new label is at least the \(\nu\)-mass along the parameter shift. Using midpoints loses at most half the mass of each endpoint. On the other hand the integral of the increase in either coordinate, over the original subprobability interval where the shift fits, is at most \(d_k\). This is the integral of \(f(t+d_k)-f(t)\) for a nondecreasing function in \([0,1]\). It telescopes to two end integrals of length at most \(d_k\).
+
+Discard a slot if the shift fails, increases either rank by more than \(Rd_k/4\), or changes either \(m\)-bin. The first two exclusions have total selected probability \(O_H(1/R)\) by \(d_H=1/(mR)\) and Markov's inequality. For the third, the starting points in a single track which cross any fixed rank threshold under such a shift have total subprobability at most \(d_k\), since the parameterized rank is nondecreasing. Summing over the at most \(2m\) thresholds and the bounded number of types and slots gives \(O_H(1/R)\) again.
+
+The retained slots form a strict \(M\)-cell chain. For an adjacent pair of retained slots in the original list, a coordinate with different \(m\)-bins remains in the required strict order by nested grids. In a tied coordinate the larger displacement exceeds the smaller by at least
+\[
+                    d_k-m_*^{-2}-d_k/4>1/M
+\]
+for large \(L\), using the minimum index gap of one. This also works for two nonconsecutive retained slots when intervening slots were discarded. If two original slots share a bin, every intervening slot shared it, so the assigned displacement indices have the required order all along that segment. The discarded slots need not satisfy any displacement bound.
+
+Finally, the law of a chosen shifted label on retained slots, as a subprobability measure, is dominated by \(\mu\). For each type and slot the translation of a uniform unnormalized interval restricted to the non-discarded part is dominated by Lebesgue measure on the same full interval. Its image under the original atom map is dominated by \(\nu\), and the \(\nu\)'s sum to \(\mu\).
+
+To conclude, take optimal strict \(M\)-cell weights \(a'_j\). Conditional on the chain and displacements, denote the surviving slot set by \(G\), its total selection probability by \(Q\), and its new cell indices by \(j(i)\). Since \(\sum_{i\in G} a'_{j(i)}\le1\), the information inequality gives
+\[
+            \sum_{i\in G}p_i\log(1/p_i)
+             \le \sum_{i\in G}p_i\log(1/a'_{j(i)})-Q\log Q .
+\]
+The remaining entropy of discarded slots is at most
+\((1-Q)\log(H/(1-Q))\), with the continuous end conventions. The mean of \(1-Q\) is \(O_H(1/R)\), so the total expected error from both terms is \(O_H(B/R)\) by concavity. The expected original entropy is \(h_m^+\), and the shifted cost is bounded by \(h_M\) by domination. This proves \eqref{e5-2}.
+
+\subsection{A relative gap and a correction to the observation}
+
+There is a size \(m\) before the last one with
+\[
+                          h_m^+\le (1+\xi)h_m .                  \tag{5.3}\label{e5-3}
+\]
+Otherwise \eqref{e5-1} and \eqref{e5-2} force an increase by a factor at least \(1+\xi/2\) on every step for large \(L\). Indeed \(B/R=o(\xi\eta)\), so the error in \eqref{e5-2} is at most \(\xi h_m/2\) for large \(L\). Such growth is impossible since \((1+\xi/2)^{\lceil B^9\rceil}(\eta/2)>\log H\).
+
+Use the strict poset at this \(m\) as the activation test, with optimal weights \(a_C\) and intervals \(I_C\). The reference observation first draws a uniform \(Y\) on \(I_C\) given label \(X\) in cell \(C\). Marginally \(Y\) is uniform, by the tight-chain law. In particular its information about \(X\) is \(h_m\). Let \(J_x\) denote the optimal intervals for the label poset with lengths \(a_x^+\). Supplement the observation by a symbol \(E\). If \(Y\in J_X\), use symbol zero. Otherwise use the positive longest ending rank of \(X\) in the label poset, at most \(H\). All observations may be discretized by the finitely many interval endpoints. Then any two labels with the same observed pair \((Y,E)\) and inverted in \(r\) belong to the same \(m\)-cell. Indeed two labels of different cells with \(E\) zero would have disjoint label intervals. Two with the same nonzero \(E\) cannot be comparable in the label poset. Endpoints of intervals may be ignored throughout.
+
+We claim that
+\[
+                     \HH(E\mid Y)\le O_H(B^{-2})\, h_m .            \tag{5.4}\label{e5-4}
+\]
+For the proof draw a random tight strict chain. Independently conditional on the chain draw one representative \(x_i\) from \(\mu\) within each chain cell. Write \(p_i=a_{C_i}\) and \(q_i=a_{x_i}^+\). The \(p_i\) sum to one, and the \(q_i\) sum to at most one with their intervals ordered. Add a dummy coordinate of mass zero to \(p\) and of the remaining mass to \(q\). With \(0\log(0/q)=0\), including when \(q=0\), define \(D=\sum_i p_i\log(p_i/q_i)\). Then
+\[
+                           \mathbb E D=h_m^+-h_m\le \xi h_m .
+\]
+The identity follows by selecting a slot with probabilities \(p_i\), which reproduces the original label law.
+
+For \(p_*=\max_i p_i\) one has
+\[
+           \sum_i|p_i-q_i|
+                \le 2\sqrt{D\ln 2}\,(2\sqrt{1-p_*}+\sqrt{D\ln 2}) .
+\]
+Indeed \(\sum_i(\sqrt{p_i}-\sqrt{q_i})^2\le D\ln 2\), by \(-\ln z\ge2(1-\sqrt z)\) on positive \(z\). Apply Cauchy--Schwarz to the difference of squares outside a single maximizing coordinate of \(p\), using the triangle inequality for the sum of the square-root vectors there. The omitted absolute difference is at most the sum of the remaining ones. The expected \(1-p_*\) is at most the mean \(p\)-entropy \(h_m\).
+
+More explicitly, averaging the last inequality and applying Cauchy--Schwarz gives
+\[
+ \mathbb E\sum_i|p_i-q_i|
+ \le 4\sqrt{(\ln 2)\,\mathbb E D\,\mathbb E(1-p_*)}
+          +2(\ln2)\,\mathbb E D=O(\sqrt{\xi}\,h_m).
+\]
+On each chain the \(I_{C_i}\) intervals are consecutive and fill \([0,1]\), while the \(J_{x_i}\) are ordered with gaps of total length the dummy mass. Hence corresponding endpoints differ by at most \(\sum_i|p_i-q_i|\), counting also this dummy. Sampling \(Y\) uniform on the whole unit interval to choose the relevant slot gives
+\[
+       \Pr(E\ne0)\le 2H\,\mathbb E\sum_i|p_i-q_i|
+                                = O_H(\sqrt\xi\,h_m).
+\]
+The marginal law agrees with the reference observation. Binary entropy of the flag plus probability of the flag times \(\log H\) bounds the extra information. Since \(h_m\ge\eta/2\) and \(\sqrt{\xi}=B^{-3}\), this proves \eqref{e5-4}.
+
+The correction is deterministic given the true label and \(Y\). In a reference path the log posterior gain at a test equals
+\[
+                         -\log a_C-\log\Pr(E\mid Y)
+\]
+where the probability in the second term is evaluated at the observed symbol. Indeed, conditional on \(X\), the density of \(Y\) on its interval is \(1/a_C\), and the correction is deterministic. The unconditional density of \(Y\) is one. Both terms are nonnegative. The first is the quantity used for the activated chain probabilities in Section~\ref{restrict}. The second has the small mean in \eqref{e5-4}. The assertion about cells preceding \eqref{e5-4} persists after every further restriction of the posterior support. This fact will control repeated tests of one band.
+
+\section{Restriction to a prescribed size}\label{restrict}
+
+\subsection{Data for restriction}
+
+The next theorem passes from a sequence of configurations to every sufficiently large target size. It uses only the four conditions stated below.
+
+\begin{theorem}[Restriction]\label{restthm}
+Fix positive constants \(\delta,\gamma,b_0,Q_0\) and an integer \(H\ge2\). Along a sequence \(L\to\infty\) suppose there is an actual planar set \(S\) of \(n\) points in general position with distinct abscissae and with
+\[ 2^{\gamma L}\le n\le2^L. \tag{6.1}\label{e6-1} \]
+Suppose \(S\) carries the following data.
+
+\begin{enumerate}
+
+\item A list of total orders \(\pi_0,\ldots,\pi_q\), with \(q\le Q_0 L\), starts in horizontal order and ends in the reverse order. Every pair changes its order exactly once. Its band \(r\) is the transition from \(\pi_{r-1}\) to \(\pi_r\) in which it changes. Every subset with all pairs in the same band has size at most \(H\).
+\item Pair costs \(d_{ij}\) for \(i<j\) in original horizontal order satisfy
+\[
+       d_{ij}\ge\delta L,\qquad
+       \#\{i<j:d_{ij}<h\}\le Q_0(1+L)^{Q_0}2^h                  \tag{6.2}\label{e6-2}
+\]
+for each fixed \(j\) and all \(h\).
+\item Nonnegative budgets \(a_r,c_r\) satisfy \(a_r+c_r\le b_0 L\). In every cap the sum of costs over its edges in band \(r\) is at most \(a_r\), and in every cup the corresponding sum is at most \(c_r\). Put \(D=\sum_r(a_r+c_r)\).
+\item In every order each prefix restricted to any subset of \(S\) is linearly separable from its complement within the subset.
+
+\end{enumerate}
+Then
+\[
+         \limsup_{N\to\infty}\frac{\log g(N)}{\log^2N}
+                          \le \gamma^{-2}\liminf_{L\to\infty} D/L^2 .
+                                                                  \tag{6.3}\label{e6-3}
+\]
+\end{theorem}
+\noindent\emph{Proof of Theorem~\ref{restthm}.}
+We first fix a large target logarithmic size \(M\) and take \(L\) arbitrarily large along the sequence. Only afterwards will \(M\) tend to infinity. The last hypothesis implies that a simultaneous partition into at most \(R\) consecutive rank bins in each order gives \(O((q+1)^2R^2)\) nonempty classes. Indeed, at most \((q+1)(R-1)\) separating lines are needed, and they divide the plane into at most quadratically many open regions.
+
+\subsection{A reference observation process}
+
+Draw \(X\) uniformly from \(S\). At a given history of observations, write \(\mu\) for its current posterior law, restricting the support to labels of positive probability. Each next test specification is a deterministic function of the reference history. We first describe the process without selecting any bands. Set
+\[
+               K=\log(L+2),\qquad B=\log(K+2),\qquad \eta=K^{-4}.
+\]
+Let \(m_*=L^{o(1)}\) be the maximum grid size in Section~\ref{dense}. The test types are as follows.
+
+\smallskip\noindent\textit{Terminal or heavy atom.} Stop if the posterior is a singleton. If any atom has probability greater than \(m_*^{-2}\), test whether \(X\) is this label, breaking ties by a fixed rule. A positive answer terminates. The expected number of such tests is at most \(m_*^2\), since each has this lower bound on its conditional success probability and at most one can succeed. Each costs at most one bit in expectation.
+
+\smallskip\noindent\textit{Dense band.} Otherwise, if some band \(r\) has reversal probability at least \(\eta\) for two independent samples from the current law, use one such band. Apply Section~\ref{dense}. The test partitions the posterior support into cells \(C\) with at most \(m_*\) consecutive rank bins per coordinate in the opening and closing orders. The cell poset uses strict increase in the opening bins and strict decrease in the closing bins. Its comparable cells have all their cross edges in \(r\).
+
+For clarity, denote the optimal cell weights by \(u_C\) and the cell masses by \(\pi_C\). The weights have sum at most one on each chain and minimize \(\sum_C\pi_C\log(1/u_C)\). There are intervals \(I_C\) of lengths \(u_C\), ordered with disjoint interiors on each chain. A random tight chain \(\Gamma\) has inclusion probabilities \(\pi_C/u_C\) by Lemma~\ref{posetlaw}. Draw an observation \(Y\) uniformly on \(I_C\) conditional on \(X\in C\). Its marginal law is uniform on \([0,1]\). The equivalent generation order draws \(\Gamma\) and \(Y\) independently, uses the interval containing \(Y\) on that chain to choose \(C\), then draws \(X\) in \(C\) with the old conditional law. Given \(C\) the chain, \(Y\) and \(X\) are independent. The reference observations omit the auxiliary chain. More explicitly, if \(Q(g)=\Pr(\Gamma=g)\) and label \(i\) belongs to cell \(c\), the joint law before the supplementary observation is
+\[
+  \Pr(\Gamma=g,X=i,Y\in dy)
+     =Q(g)\,\mathbf 1_{\{c\in g\}}\mathbf 1_{\{y\in I_c\}}\,
+           \frac{\mu_i}{\pi_c}\,dy .
+\]
+Indeed, a tight chain partitions the unit interval up to endpoints. Summing over chains and integrating over the cell interval gives \(\mu_i\).
+
+Supplement \(Y\) by the symbol \(E\) of Section~\ref{dense}, deterministic given \(Y\) and \(X\). The three facts we need are
+\[
+ \begin{split}
+          z&=\log(1/u_C), \qquad h=\mathbb E_\mu z\ge\eta/2 ,\\
+          \HH(E\mid Y)&\le O_H(B^{-2}) h ,\\
+    &\text{any pair in band \(r\) still possible after }(Y,E)
+                                 \text{ belongs to the same cell.}   \end{split}\tag{6.4}\label{e6-4}
+\]
+The log posterior increase at the true label in this test is \(z+\log(1/\Pr(E\mid Y))\), a sum of nonnegative terms. All observations can be finite by using the atoms of both families of interval endpoints and an auxiliary independent uniform position inside each atom when needed. All decisions in the reference history use only the atoms and \(E\). In particular the conditional law of the position inside the observed atom is independent of \(X\).
+
+\smallskip\noindent\textit{Sparse step.} If there is neither a heavy atom nor a dense band, observe the cell of \(X\) in the simultaneous partition constructed as follows. Put \(R=\lceil100(q+1)^2\rceil\). In each order isolate the atoms heavier than \(1/R\) as singleton bins. Partition the remaining consecutive runs greedily into bins of mass at most \(2/R\), closing a bin only when adding the next atom would exceed this bound. All except the last bin in each run have mass greater than \(1/R\). This gives at most \(3R+1\) bins per order. By the separation hypothesis the observation has entropy \(O(\log(L+2))\).
+
+To bound its frequency, we use a decreasing potential. For current support \(P\) let
+\[
+        \Phi(P)=\sum_{r=1}^q
+                 \max\{|T|:T\subseteq P,\ \text{all pairs of \(T\) lie in \(r\)}\}.
+\]
+This potential never increases under restriction and is at most \(qH\). Say that a simultaneous cell \(A\) is incident to \(r\) if another cell \(B\) has every cross pair with \(A\) in \(r\). On restriction to \(A\) the \(r\) summand then drops by at least one, since a label from \(B\) extends any such subset of \(A\).
+
+For two independent current labels the probability that they are distinct and in different bins of every order is at least \(1-m_*^{-2}-2(q+1)/R\). Indeed a singleton bin cannot give a tied pair of distinct labels. In this event the two cells have uniform pair band \(r\), since their relative position is fixed in all orders. Let \(e_r<\eta\) be the current probability of a pair in \(r\) and \(d_r(x)\) the mass of \(r\)-neighbors of \(x\). For \(s=4\sqrt\eta\), the probability that some \(r\) has \(d_r>s\) at both sampled labels is at most
+\[
+                     \sum_r(e_r/s)^2\le\eta/s^2=1/16 .
+\]
+Thus with probability at least \(1/2\), the cells are incident in their common pair band and at least one of the two labels has \(d_r\le s\). For a fixed first label \(x\) and an incident \(r\) for its cell, the probability of this edge with \(d_r(x)\le s\) is at most \(s\). The two possible choices of the low-degree endpoint give
+\[
+         \tfrac12\le 2s\,\mathbb E[\#\text{ bands incident to the cell of }X].
+\]
+Consequently the expected potential drop in a sparse step is at least \(1/(4s)\). The expected total number of sparse steps is at most \(4s qH=O(L/K^2)\). Their total expected information cost is \(O(L/K)=o(L)\).
+
+\subsection{Duration and negligible observations}
+
+Use a deterministic cutoff \(T=\lceil L K^7\rceil\) and pad stopped paths with trivial observations. If the cutoff is reached before singleton identification, mark the path exceptional and draw one final label from the posterior when a label is needed. The expected number of dense tests before the cutoff is at most \(2L/\eta\), since their expected \(z\) charges use at most the entropy of the original label. The heavy and sparse bounds above apply equally before the cutoff, by summing the conditional costs or potential drops. Markov's inequality therefore bounds the probability of an exceptional reference trajectory by \(o(1)\).
+
+On a nonexceptional path the log posterior gains sum to \(\log n\), starting with a uniformly chosen label and ending at a singleton. The nonnegative gains other than \(z\) have total expectation \(o(L)\). Heavy atoms contribute at most \(m_*^2\), sparse steps contribute the amount just bounded, and the dense supplements are controlled by \eqref{e6-4} and \(\mathbb E\sum z\le L\). Thus outside an arbitrarily small probability, their sum is at most \(\epsilon L\) for any fixed \(\epsilon>0\) and sufficiently large \(L\). All gains are nonnegative also on the truncated paths.
+
+\subsection{A random tree on the selected bands}
+
+Select each band independently with probability \(p=M/L\). Write \(\mathcal B\) for the selected set. We use a random tree of probability transitions. Its positive leaves will be original labels. A node keeps the reference observations so far and additionally the past cell indices \(W\) at all dense tests of bands in \(\mathcal B\). Each such dense test will be called active. At a node use the posterior of \(X\) in the reference process given both the reference observations and \(W\). The test itself, including its intervals and poset weights, is always the test specified by the reference observations alone.
+
+At an ordinary (nonactive) step draw one reference observation with its conditional law given the enlarged history. This gives a single child. At an active test draw \(\Gamma\) from the joint law of Section~6.2 conditional on the enlarged history. Give a child to each cell with positive conditional probability, using transition probability
+\[
+                 p_C=\Pr(C\mid \Gamma,W,\text{reference past}).
+\]
+At that child draw the reference observation \((Y,E)\) with its conditional law given the enlarged history, \(\Gamma\) and \(C\). Append \(C\) to \(W\). The next posterior is precisely that given the updated reference past and \(W\), since \(\Gamma\) carries no further information about the label or observation given \(C\) and the old history. Use independent randomizations in distinct subtrees. At termination use the final label of the resulting posterior, drawing one from it on a truncated path. To see the effect of the conditioning explicitly, write \(r_c(w)=\Pr(W=w\mid C=c)\) at the fixed reference past. Then, for a chain \(g\) of positive conditional probability,
+\[
+ p_c(g,w)=\frac{\mathbf 1_{\{c\in g\}}u_c r_c(w)}
+                    {\sum_{a\in g}u_a r_a(w)} .
+\]
+The conditional law of \(X\) given \(c\) and \(w\) is independent of \(g\) by the joint law above.
+
+These rules produce a random law \(\nu\) on leaves. Two different positive leaves have different original labels, since they branch into disjoint cells at their first split. Their pair belongs to the selected band of this split. For a fixed choice of \(\mathcal B\), sampling a leaf by \(\nu\) and averaging over the tree randomness gives the exact reference joint law of \(X\) and the observations. Indeed, at an active node the chain, child and observation reproduce the joint law given the enlarged history, leaving exactly the stated conditional posterior. In particular the sampled reference data are independent of \(\mathcal B\).
+
+Write \(z'=\log(1/p_C)\) for the charge at an active branch, with all single-child transitions costing zero. The log inverse mass of a leaf is the sum of these charges. Its log inverse mass conditional on a node is the sum from that node on.
+
+\subsection{Repetition and single-band concentration}
+
+For a reference trajectory let \(Z_r\) be the sum of its \(z\) charges on tests of band \(r\). Then
+\[
+                             \mathbb E 2^{Z_r}\le H .              \tag{6.5}\label{e6-5}
+\]
+To see this use the tree construction selecting only \(r\). In a later \(r\)-test, all labels across distinct cells in a current chain give edges of \(r\). By \eqref{e6-4} they agree in the cells of all earlier \(r\)-tests. For a nonsingleton current chain this means that every representative of every cell on it gives the same earlier cell vector, by comparison to a representative in another cell. Thus \(W\) is constant given that chain. Hence \(p_C=u_C\). The same equality holds for singleton chains by tightness. In this experiment each leaf mass is \(2^{-Z_r}\). Its support has size at most \(H\) since every pair is in \(r\). Taking the mean of the sum of leaf masses times \(2^{Z_r}\), and using the exact sample law in Section~6.4, proves \eqref{e6-5}.
+
+For a sampled reference path, the sum of \(z\) over selected bands has mean \(p\sum z\) over \(\mathcal B\) and variance at most \(p\sum_r Z_r^2\). This variance bound holds also for every suffix chosen from the reference path alone and is \(O_{H,Q_0}(M)\) in expectation by \eqref{e6-5}. Place the suffix \(z\) sums, which are nonincreasing from at most \(L\) to zero, into intervals of length \(\epsilon L\). For the earliest and latest suffixes in each nonempty interval use Chebyshev's inequality with error \(\epsilon M\), then apply monotonicity between these endpoints. Except with probability \(O_{H,Q_0,\epsilon}(1/M)\) over the path and selected bands, every suffix satisfies
+\[
+                \left|\sum_{\rm active}z-p\sum_{\rm all}z\right|
+                                      \le 2\epsilon M .           \tag{6.6}\label{e6-6}
+\]
+Here and below \(z\) counts only dense tests, and all sums in a suffix comparison refer to that suffix.
+
+\subsection{The effect of observations in other bands}
+
+The main point is to replace \(z\) in the active sum by the actual transition costs \(z'\). At one current dense test, temporarily fix the reference past and suppress it in the notation. Let \(D\) be any binary threshold in any one of the original cut orders. On the cells of any tight chain all the label pairs invert in the present band \(r\). The labels in different cells are therefore ordered consistently at the cut defining \(D\), in the chain direction or its reverse according only to the cut and \(r\). The conditional probabilities of \(D\) on the successive chain cells are monotone in one common direction for all the chains.
+
+For \(g_\Gamma(y)=\Pr(D=1\mid\Gamma,Y=y)\), and independent uniform \(y\) and \(w\), we have
+\[
+      \mathbb E_{\Gamma,y,w}|g_\Gamma(y)-g_\Gamma(w)|
+                 =4|\operatorname{Cov}(D,Y)|\le C_0\sqrt{I(D;Y)}   \tag{6.7}\label{e6-7}
+\]
+for an absolute constant \(C_0\). We identify \(D\) with its indicator. In fact the function is constant on the successive chain intervals with the stated monotonicity. For an increasing function the double integral of the absolute difference equals \(2\int_0^1(2y-1)g(y)\,dy\), with opposite sign for a decreasing one. Independence of \(\Gamma,Y\) gives the equality after averaging. For the inequality, the variance of \(\Pr(D=1\mid Y)\) is bounded by \((\ln2)I(D;Y)/2\) from the second derivative of binary entropy. Cauchy--Schwarz suffices. The continuous position in a finite observation atom is independent of \(X\), so \eqref{e6-7} uses no unobserved information. The supplementary symbol \(E\) can only increase the available information.
+
+For a fixed set of selected bands \(\mathcal B\) define
+\[
+       V_{\mathcal B}
+           =\mathbb E_{\Gamma,W}
+                    \big\|\Pr(C\in\cdot\mid \Gamma,W)-
+                               \Pr(C\in\cdot\mid\Gamma)\big\|_{\rm TV}.
+\]
+This is an average in the reference model given the reference past. It compares the probabilities \(p_C\) to \(u_C\) for the assigned chain. Earlier indices in \(W\) of the same present band make no difference conditional on the chain, for the reason in Section~6.5. All other indices in \(W\) can be specified by threshold bits, at most \(2m_*\) per stored step. Even for a posterior support, each boundary between consecutive current ranks extends to a threshold of the corresponding full order.
+
+One has
+\[
+               V_{\mathcal B}\le C_0
+                    \sum_{\text{other stored threshold bits }D}\sqrt{I(D;Y)} .
+                                                                  \tag{6.8}\label{e6-8}
+\]
+Indeed, conditional on the chain, total variation from the product of the \(C\) and \(W\) marginals is equivalently the average distance between the law of \(W\) given \(C\) and its marginal. By convexity it is bounded by the average distance between the \(W\) laws for two independent cells chosen according to their probabilities on the chain. For distinct cells draw independent old labels from their conditional laws. For any given threshold the probability of disagreement equals the absolute difference of the two conditional probabilities, since the cell ordering rules out one direction of disagreement. For equal cells couple identically. A union bound on all stored bits and \eqref{e6-7} prove \eqref{e6-8}.
+
+For an old threshold slot, the defining order and threshold are fixed by the history just before its test. The sum over subsequent tests of its conditional informations with their observations, averaged over subsequent histories, is at most one by the information chain rule. If the slot is not used take a dummy constant. There are at most \(2m_*T\) old threshold slots. Thus the sum over pairs of steps and threshold slots of the expected square roots in \eqref{e6-8} is at most \(2m_*T^{3/2}\) by Cauchy--Schwarz. This uses the reference history, including all \(E\) symbols and sparse and heavy steps. All specifications are independent of \(\mathcal B\) under the sampled path law. A summand of \eqref{e6-8} contributes at an active test only if two distinct bands are selected. Therefore
+\[
+             \mathbb E\sum_{\rm active} V_{\mathcal B}
+                  \le 2C_0 p^2 m_*T^{3/2}=L^{-1/2+o(1)}O(M^2).     \tag{6.9}\label{e6-9}
+\]
+
+It suffices to control the change in charges in probability. Fix \(\Gamma,W\) at an active test and let \(p_c,u_c\) be the new and old probabilities on its chain. For \(x\ge0\) and \(y>0\),
+\[
+             x\min\{1,|\ln(x/y)|\}\le 2|x-y|,
+\]
+with the left side zero at \(x=0\). For \(0<x\le y\) use \(\ln(y/x)\le y/x-1\). For \(y<x<2y\) use \(\ln(x/y)\le x/y-1\), and for \(x\ge2y\) use the cap of one.
+
+Apply this inequality with \(x=p_c\), \(y=u_c\) and sum over \(c\). The conditional mean of \(\min\{1,(\ln2)|z-z'|\}\) under the new law is at most four times the total variation distance. Averaging over \(\Gamma,W\) gives at most \(4V_{\mathcal B}\). If a sum of nonnegative terms reaches a threshold at most one, it still does so after each term is capped at one. Hence for any fixed \(0<t\le1\), Markov's inequality and \eqref{e6-9} give
+\[
+  \Pr\left(\sum_{\rm active}|z-z'|\ge t\right)
+       \le \frac{4}{t\ln2}\,\mathbb E\sum_{\rm active} V_{\mathcal B}
+       =o_L(1) . \tag{6.10}\label{e6-10}
+\]
+Outside this event the absolute change on every suffix is less than \(t\).
+
+\subsection{Typical paths and branching probabilities}
+
+For a reference prefix and any possible label \(i\) put
+\[
+          F_i=-\log\Pr(X=i\mid\text{reference prefix}).
+\]
+This can depend on \(i\) even for a single prefix. It is between zero and \(\log n\) by monotonicity of all log gains. On an untruncated sampled trajectory, at each prefix it equals the total remaining log gains for that label. By \eqref{e6-6}, \eqref{e6-10} with \(t=\min\{1,\epsilon M\}\), and Section~6.3, except with probability \(O_{H,Q_0,\epsilon}(1/M)+o_L(1)\) on a sampled leaf, its path is untruncated and for every prefix
+\[
+             \left|\sum_{\rm suffix,\ active} z' -p F_X\right|
+                                                       \le4\epsilon M.  \tag{6.11}\label{e6-11}
+\]
+
+We also require two probability estimates. The expected number of active tests on the sampled path is at most \(pT\), by independence of the reference trajectory and \(\mathcal B\). This is \(O_M(K^7)\), so with probability \(1-o_L(1)\) the number is at most \(L^{1/3}\). Given the reference prefix and \(\mathcal B\), the past number of active tests is fixed and their cell specifications known. When this number is at most \(L^{1/3}\), \(W\) has at most \(m_*^{2L^{1/3}}\) possible values. Except with probability \(o_L(1)\) at all prefixes together, its realized conditional probability is at least \(2^{-\epsilon L}\), by summing \(m_*^{2L^{1/3}}2^{-\epsilon L}\) over at most \(T+1\) positions. Thus the current posterior given \(W\) has density at most \(2^{\epsilon L}\) relative to the reference posterior. Another union bound over the at most \(m_*^2\) current cells at each step gives the following. Before revealing the chain at any active test, the realized cell has conditional probability at least \(2^{-\epsilon L}\) given \(W\) and the reference past, except with total probability \(o_L(1)\).
+
+Call paths satisfying these conditions and \eqref{e6-11} good. Their expected \(\nu\)-mass is at least \(1-O_{H,Q_0,\epsilon}(1/M)-o_L(1)\). Also the selected budget satisfies
+\[
+                 \sum_{r\in\mathcal B}(a_r+c_r)
+                              \le pD+\epsilon M L                 \tag{6.12}\label{e6-12}
+\]
+with probability \(1-O_{b_0,Q_0,\epsilon}(1/M)\), since the variance is at most \(pb_0LD=O(M L^2)\).
+
+\subsection{Eliminating low-cost pairs}
+
+Consider two distinct positive leaves \(i<j\) and their branching node. Write \(F_i\) using the reference prefix just before that node's test. Call this pair bad if
+\[
+                                d_{ij}<F_i-6\epsilon L .          \tag{6.13}\label{e6-13}
+\]
+Only the earlier label's \(F\) appears in this test.
+
+For two independent samples from \(\nu\), first fix the selected bands and condition on the tree history to a particular test node of mass \(w\). If they both reach it and choose different children, condition also on the chain drawn there and their two distinct child choices. At this point no child observations or good-path conditions have been imposed. Average over the observations in those children and all later independent draws in the subtrees. The descendant labels have independent mean posterior laws conditional on their respective cells and the previous enlarged history. This uses the independence in Section~6.4, including the separate observations drawn after the split. The chain itself gives no extra information about a label once its cell is specified. Under the requirements in Section~6.7 the probability of a given good descendant \(i\) in its assigned child is at most \(2^{2\epsilon L-F_i}\). Indeed the reference mass is \(2^{-F_i}\), and the density increase for conditioning first on \(W\), then on the child cell before its new observation, is at most \(2^{\epsilon L}\) each time. If either requirement fails there is no contribution from a good leaf in that child.
+
+For a fixed later label \(j\), and earlier labels in a unit interval \(u\le F_i<u+1\), \eqref{e6-2} bounds the number satisfying \eqref{e6-13} by
+\[
+                        Q_0(1+L)^{Q_0}2^{u+1-6\epsilon L}.
+\]
+Multiplication by the upper bound for the mass of each such \(i\) and summation over at most \(L+2\) unit intervals gives a fixed polynomial times \(2^{-4\epsilon L}\), uniformly in \(j\). The opposite assignment of the two samples to the earlier label costs a factor two. The unconditional branch contribution is multiplied by at most \(w^2\). Since the sum of squared node masses at each depth is at most one, summing over at most \(T\) steps proves exponentially small expected product mass on bad pairs with both leaves good.
+
+Every good leaf has mass at least \(2^{-(1+4\epsilon)M}\) by \eqref{e6-11} at the root. Thus for fixed \(M\) the probability of any such bad pair tends to zero with \(L\). For all large \(M\) and then sufficiently large \(L\) choose a realization satisfying \eqref{e6-12}, having good mass at least half and no bad pair of good leaves. Keep exactly these good leaves, a set \(P\) of actual original labels. By \eqref{e6-11},
+\[
+                   \tfrac12\,2^{(\gamma-4\epsilon)M}
+                        \le |P|\le 2^{(1+4\epsilon)M}.           \tag{6.14}\label{e6-14}
+\]
+
+At a fixed retained \(i\) all later retained labels \(j\) with \(d_{ij}\le h\) must branch at nodes on the path to \(i\) with \(F_i\le h+6\epsilon L\), by \eqref{e6-13}. These nodes are nested. If any such \(j\) exists, take the highest such node. At this node the log inverse conditional mass of \(i\) is at most \(ph+10\epsilon M\) by \eqref{e6-11}. Every other good descendant has log inverse conditional mass at most another \(8\epsilon M\) larger, since the root log inverse masses differ by at most \(8\epsilon M\) and all those descendants have the same node mass. Hence
+\[
+          \#\{j\in P:j>i,\ d_{ij}\le h\}
+                              \le 2^{ph+18\epsilon M}.           \tag{6.15}\label{e6-15}
+\]
+The passage from the bound on earlier neighbors in \eqref{e6-2} to the bound on later neighbors in \eqref{e6-15} uses exactly the choice of \(F_i\) in \eqref{e6-13}.
+
+\subsection{Counting the surviving chains}
+
+Every retained cap has sum of costs at most \(\sum_{r\in\mathcal B} a_r\), since every retained edge is from a selected band. The corresponding cup bound uses the \(c_r\). By \eqref{e6-2} and \eqref{e6-12} both types have \(O_{b_0,Q_0,\delta}(M)\) edges for \(\epsilon<1\). Every edge costs at most \(b_0L\) by the single-edge case. Round the costs up to multiples of \(\epsilon L\). For a prescribed length and list of rounded costs \(h_i\), enumerate the first label and then each successive label from left to right by \eqref{e6-15}. The log count is at most
+\[
+                           \log |P|+\sum_i(ph_i+18\epsilon M).
+\]
+There are only exponentially many lists in \(M\) at fixed parameters and rounding costs at most another \(\epsilon M\) per edge in this estimate. Thus
+\[
+              \log(C(P)U(P))
+                   \le (D/L^2+O_{b_0,Q_0,\delta}(\epsilon))M^2
+                          +O_{b_0,Q_0,\delta,\epsilon}(M).       \tag{6.16}\label{e6-16}
+\]
+For every sufficiently large \(N\) take \(M=(\log N+1)/(\gamma-4\epsilon)\) with \(\epsilon<\gamma/4\). Choose \(L\) arbitrarily large on a subsequence realizing the liminf in \eqref{e6-3}. By \eqref{e6-14} restriction to exactly \(N\) points is possible, without increasing either count. Send \(N\) to infinity followed by \(\epsilon\) to zero. This proves \eqref{e6-3}. \hfill\(\square\)
+
+\subsection{Application to the directional minimum}
+
+Take a sequence of actual configurations attaining the minima for \(g\) along its normalized liminf, with original size \(2^L\) and \(D_0=\log(CU)\le M_0 L^2\) for a fixed \(M_0\). Fix a small \(\delta>0\) and a large constant \(b\). By Section~\ref{bands}, for large \(L\) there is a subset and a sequence of coherent cut orders with
+\[
+ \begin{split}
+ \log n &\ge (1-\delta-O_{M_0}(\log(b/\delta)/b))L-O(\log L),\\
+ q &\le M_0 L/b+1,\qquad
+ D\le D_0+O(q\delta L),\qquad
+ a_r+c_r\le bL+\delta L+4 .
+ \end{split}
+\]
+The height \(H\) is fixed once \(b,\delta\) are fixed. Condition \eqref{e6-2} holds there for the actual minimum endpoint log gaps. In a cap or cup the incident edge times at successive vertices are monotone. The cuts agree at both endpoints of every edge, so the band numbers along the chain are monotone as well, in the appropriate direction. Each band therefore contributes at most its stated single-run budget as required.
+
+It remains to check the separation hypothesis of Theorem~\ref{restthm}. Write \(\ell_i(t)=\beta_i+t\alpha_i\) for a label at \((\alpha_i,\beta_i)\), so the order at time \(t\) is by decreasing \(\ell_i(t)\). For any pair \(i\prec j\) of a coherent cut, both individual cut times \(s_i,s_j\) satisfy \(\ell_i>\ell_j\). After any restriction let \(A\) be a nonempty proper prefix and \(B\) its complement. For \(i\in A,\ j\in B\), the condition \(\ell_i(t)>\ell_j(t)\) imposes a strict lower or upper bound on \(t\), according to the sign of \(\alpha_i-\alpha_j\).
+
+Every lower bound is strictly smaller than every upper bound. Indeed, suppose the lower bound from \((i,j)\) is at least the upper bound from \((k,l)\), and take \(t\) equal to the former. Then
+\[
+ \ell_i(t)\le\ell_j(t),\qquad \ell_k(t)\le\ell_l(t),
+ \qquad \max(s_k,s_l)<t<\min(s_i,s_j) .
+\]
+The inequality \(\ell_i>\ell_l\) holds at \(s_i\) and \(s_l\), hence at \(t\) by affinity. Likewise \(\ell_k(t)>\ell_j(t)\). Adding contradicts the first two inequalities. The finite family of bounds thus admits a common \(t\), also when one type of bound is absent. A level line of \(\beta+t\alpha\) strictly separates the two classes.
+
+We may take \(\gamma\) arbitrarily close to \(1-\delta\) from below by taking \(b\) sufficiently large. For fixed \(\delta,b\) apply \eqref{e6-3}, then let \(b\) grow and \(\delta\) decrease to zero. The normalized limsup for \(g\) is at most its normalized liminf. By Section~\ref{compare} this proves convergence for the original convex subsets. Section~\ref{signs} proves positivity directly, giving the stated asymptotic.
+
+\section{A one-sided estimate}\label{rate}
+
+\begin{proposition}\label{quant}
+Write \(c=\liminf_{L\to\infty}\log g(2^L)/L^2\) where \(L\) ranges over logs of integers. Then
+\[
+     k\in\mathbb N,\quad k\ge256,\quad \log N\ge4096\,k^{10}
+     \quad\Longrightarrow\quad
+                   \frac{\log g(N)}{(\log N)^2}\le c+\frac{200}k . \tag{7.1}\label{e7-1}
+\]
+In particular \(\log f(N)\le c(\log N)^2+O((\log N)^{19/10})\). Also, with \(M_k=4096\,k^{10}\),
+\[
+              c=\sup_{k\ge256}
+                    \left(\frac{\log g(2^{M_k})}{M_k^2}-\frac{200}k\right).
+                                                                    \tag{7.2}\label{e7-2}
+\]
+The same identity holds with \(f\) in place of \(g\).
+\end{proposition}
+\noindent\emph{Proof.} We keep track of the errors in the restriction argument.
+
+\subsection{Parameters for the original configuration}
+
+Take minimizers with \(L\) tending to infinity along the sequence defining \(c\). The doubling bound of Section~\ref{compare} gives \(D_0=\log(CU)\le3L^2\) there, and \(0\le c\le3\). In Lemma~\ref{bandlemma} set \(\delta=1/k,\ b=k^2\). For fixed \(k\) and arbitrarily large \(L\) we can use
+\[
+  q\le 4L/k^2,\quad H=2^{2k^3+10},\quad b_0=2k^2,\quad \gamma=1-2/k .
+\]
+Indeed, the initial thinning loses \(L/k+O(\log L)\) and the bin choices cost at most \(q\log(2k^3+3)\) in log size. For \(k\ge256\) one has \(4\log(2k^3+3)<k\). The total budget satisfies
+\[
+                  D\le D_0+q(L/k+4)\le (c+5/k^3)L^2
+\]
+for \(L\) sufficiently large along the sequence. In particular \(D\le4L^2\).
+
+\subsection{Errors in selecting bands}
+
+Put \(\epsilon=1/k^2\), \(M=(\log N+1)/(1-2/k-4/k^2)\). Choose \(L\) arbitrarily large afterwards. Thus all terms tending to zero in \(L\) in Section~\ref{restrict} can be made arbitrarily small for these fixed parameters.
+
+By \eqref{e6-5}, \(Z_r\) has \(\Pr(Z_r>\log H+t)\le2^{-t}\) for \(t\ge0\), giving
+\[
+                  \mathbb E Z_r^2\le (\log H)^2+
+                         2\log H/\ln2+2/(\ln2)^2\le16k^6 .
+\]
+Consequently the variance bound for the active sum on any reference suffix has mean at most \(64M k^4\). The simultaneous suffix test \eqref{e6-6} uses at most \(4k^2\) endpoints and a threshold \(M/k^2\) for each, so its failure probability is at most \(256k^{10}/M\). The selected budget variance in \eqref{e6-12} is at most \(8 k^2 M L^2\), with failure probability at most \(8k^6/M\). For \(M\ge4096k^{10}\) the two bounds are at most \(1/16\) and \(1/512\), respectively. All other bad-leaf and bad-pair probabilities go to zero as \(L\) grows at fixed \(M\) and \(k\). For clarity, let \(W\) be the mass of leaves that are not good, \(J\) the indicator of budget failure and \(R\) the product mass of bad ordered pairs of good leaves. By Section~6.8 each such pair contributes at least \(\tau=2^{-2(1+4\epsilon)M}\). Hence
+\[
+   \mathbb E(2W+J+R/\tau)\le 2/16+1/512+o_L(1)<1
+\]
+for large \(L\). Some outcome has \(W<1/2\), \(J=0\) and \(R=0\).
+
+\subsection{Counting}
+
+The retained set \(P\) has size between \(N\) and \(2^{2M}\). The sum of the two selected budgets is at most \(pD+M L/k^2\le5ML\). Hence the maximum number of edges for a cap plus the maximum for a cup is at most \(5k M\). In Section~6.9 the combined penalty for rounding and the degree bound is \(19M/k^2\) per edge. There are at most \(2k^4\) positive rounded values. There are at most \(5kM\) edges in either list. Padding lists with a zero after their last entry, we see that counting both lists and initial labels costs at most
+\[
+                    (10kM+2)\log(2k^4+1)+4M\le 2M^2/k
+\]
+under the same lower bound for \(M\). Together with \(p^2D\le(c+5/k^3)M^2\) and the budget deviation at most \(M^2/k^2\) after multiplication by \(p\) this gives
+\[
+                      \log g(N)\le(c+100/k)M^2 .
+\]
+For \(k\ge256\) the definition of \(M\) gives \(M\le(1+5/k)\log N\). Since \(0\le c\le3\), we have \((c+100/k)(1+5/k)^2\le c+200/k\), which proves \eqref{e7-1}. Formula \eqref{e7-2} now follows because each term is bounded by \(c\) and their limit is \(c\). The assertion for \(f\) follows in the same way using \(f\le g\) and convergence. For the error estimate in Theorem~\ref{main}, take \(k=\lfloor(\log N/4096)^{1/10}\rfloor\) once this is at least 256. Multiplication by \((\log N)^2\) gives the claimed exponent. \hfill\(\square\)
+
+\section{A formula using realizable sign arrays}\label{signs}
+
+For integers \(m\ge3\) consider each array
+\(\sigma_{ijk}\in\{-1,1\}\) for \(1\le i<j<k\le m\). Retain it if there exist reals \(a_i>0,b_i\), \(1\le i<m\), satisfying
+\[
+    \sigma_{ijk}\big(B_{ij}A_{jk}-A_{ij}B_{jk}\big)>0,
+      \qquad A_{ij}=\sum_{h=i}^{j-1}a_h,\qquad
+              B_{ij}=\sum_{h=i}^{j-1}b_h .
+\]
+For a retained array and \(e=\pm1\), define positive integers recursively by
+\[
+          t^e_{ij}=1+\sum_{\substack{h<i\\ \sigma_{hij}=e}} t^e_{hi}
+                    \qquad(i<j).
+\]
+Let
+\[
+            b(m)=\min_{\sigma\ {\rm retained}}
+                     \prod_{e=\pm1}\Big(m+\sum_{i<j}t^e_{ij}\Big) .
+\]
+Finally, put \(s_k=4096k^{10}\), and
+\[
+            c_*=\sup_{k\ge256,\ k\in\mathbb N}
+                       \left(\frac{\log_2 b(2^{s_k})}{s_k^2}
+                                            -\frac{200}k\right). \tag{8.1}\label{e8-1}
+\]
+Each term is defined by a finite computation. Feasibility of the strict polynomial inequalities is decidable by quantifier elimination over the reals.
+
+Indeed, cumulative summation of consecutive vectors \((a_i,b_i)\) produces every configuration with strictly increasing abscissae, up to translation. The strict inequalities give general position and prescribe the sign of the difference between two adjacent chord slopes at any three increasing labels. Each recurrence counts chains by their final edge. The unit term is the two-point chain. Adding \(m\) includes the singletons. Thus \(b(m)=g(m)\) for the auxiliary directional product minimum. Every configuration in general position admits such coordinates after rotation. There exist retained arrays, for example using points on a parabola.
+
+By Proposition~\ref{quant}, \eqref{e8-1} equals the binary coefficient. In natural logs the estimate and limit are
+\[
+       \ln f(n)\sim \frac{c_*}{\ln 2}\,(\ln n)^2,\qquad
+       \lim_{n\to\infty}\frac{\ln f(n)}{(\ln n)^2}=\frac{c_*}{\ln 2}.
+\]
+The supremum gives an exact expression, although it does not give a two-sided stopping rule for numerical approximation.
+
+\subsection{Positivity and conclusion}
+The same monotone grid argument as at the end of Section~\ref{bands} gives that a planar set of \(t\) labels has a cup or cap of at least \(\lfloor(\log_2 t)/2\rfloor\) vertices. Otherwise both maximum edge lengths are less than \((\log_2 t)/2\) and the integer rank-path bound is strictly smaller than \(t\). Put \(t=\lfloor\sqrt n\rfloor\) and \(r=\lfloor(\log_2 t)/2\rfloor\). Counting the \(t\)-subsets through convex \(r\)-subsets gives
+\[
+                   f(n)\ge\binom nr/\binom tr\ge (n/t)^r
+\]
+for large \(n\). In particular \(c_*\ge1/8\). The doubling construction in Section~\ref{compare} gives \(c_*\le1\). This finishes the proof of Theorem~\ref{main}. \hfill\(\square\)
+
+\section*{Acknowledgment}
+\AIcredit
+
+\begin{thebibliography}{9}
+\bibitem{CKLMS} I. Csisz\'ar, J. K\"orner, L. Lov\'asz, K. Marton and G. Simonyi, \href{https://www.renyi.hu/~simonyi/csklms.pdf}{Entropy splitting for antiblocking corners and perfect graphs}, \emph{Combinatorica} \textbf{10} (1990), 27--40.
+\bibitem{Davis} C. Davis, \href{https://github.com/1337isnot1337/solved-conjectures/blob/2ced98d1201999cb23bfea6cda4767d712fa2ce2/research/erdos-hammer-838/LOWER.md}{Counting chains improves the lower bound in the Erd\H{o}s--Hammer problem}, research note on the Erd\H{o}s--Hammer problem, Theorem~1, 11 December 2026.
+\bibitem{E78} P. Erd\H{o}s, \href{https://users.renyi.hu/~p_erdos/1978-44.pdf}{Some more problems on elementary geometry}, \emph{Austral. Math. Soc. Gaz.} \textbf{5} (1978), 52--54.
+\bibitem{HSS} Y. Hu, G. Shao and G. Shen, A new upper bound for the Erd\H{o}s--Szekeres conjecture, \href{https://arxiv.org/abs/2611.29344v4}{arXiv:2611.29344v4} (2026).
+\bibitem{MS} W. Morris and V. Soltan, \href{https://doi.org/10.1090/S0273-0979-00-00877-6}{The Erd\H{o}s--Szekeres problem on points in convex position---a survey}, \emph{Bull. Amer. Math. Soc.} \textbf{37} (2000), 437--458.
+\bibitem{Savova} N. Savova, \href{https://doi.org/10.5281/zenodo.22943888}{Convex subsets in Erd\H{o}s problem 838}, version 1.0.0, Zenodo (2026), \href{https://github.com/NikolSavova/erdos-838-convex-subsets/blob/521592279838/paper/main.pdf}{\S 6}.
+\end{thebibliography}
+\end{document}
